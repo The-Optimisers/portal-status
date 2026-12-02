@@ -5,8 +5,12 @@
   "ratchet": "2026-12-19",
   "workersDevSubdomain": "jennifer-c3d",
   "knownWorkers": [
+    "access-check",
+    "agentops-proxy",
     "agents-airtable-proxy",
     "airtable-proxy",
+    "ars-brand-proxy",
+    "dataforseo-proxy",
     "delivery-proxy",
     "lead-intake",
     "nzbiz-schedule",
@@ -14,7 +18,9 @@
     "pipedrive-proxy",
     "qwilr-accept-hook",
     "qwilr-bridge",
-    "sem-signoff"
+    "roadmap-evidence",
+    "sem-signoff",
+    "seo-audit-watcher"
   ],
   "components": [],
   "none": "one static public page: no Worker, nothing deployed by this repo"

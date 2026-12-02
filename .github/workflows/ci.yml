@@ -198,7 +198,13 @@ jobs:
           timed semgrep 1200 semgrep scan --config p/default --metrics off --error --quiet --json --output "$O/semgrep.json" . > "$O/semgrep.log" 2>&1; rc=$?
           if [ $rc -eq 124 ] || [ $rc -eq 137 ]; then broke=1; say "FAIL   code: semgrep TIMED OUT after 1200s (exit $rc); this is a hang, not a pass. Log tail:"; tail -n 20 "$O/semgrep.log"
           elif [ $rc -eq 0 ]; then say "PASS   code: no finding from the p/default rules"
-          elif [ $rc -eq 1 ]; then found=1; say "FIND   code: $(node -e 'console.log((require(process.argv[1]).results||[]).length)' "$O/semgrep.json") finding(s)"
+          elif [ $rc -eq 1 ]; then
+            # 1-Dec-2026: a finding is excused only by a reviewed .semgrep-triage.json entry (in any folder, committed to git) naming its rule,
+            # folder (relative to that file) and line shape, with a reason; the line is read from the checkout. No file excuses nothing; a triage step that cannot run is a FAIL.
+            read -r left excused <<< "$(node -e 'const fs=require("fs"),P=require("path");const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8")).results||[];const t=[];for(const tf of process.argv.slice(2)){const d=P.dirname(tf).split(P.sep).join("/");const pre=d==="."?"":d+"/";for(const x of(JSON.parse(fs.readFileSync(tf,"utf8")).triage||[]))if(x&&x.path_prefix)t.push(Object.assign({},x,{path_prefix:pre+x.path_prefix}))}let ex=0,left=0;for(const f of r){let ln="";try{ln=(fs.readFileSync(f.path,"utf8").split("\n")[f.start.line-1]||"").trim()}catch(e){}const ok=t.some(x=>x.rule&&x.path_prefix&&x.line_starts_with&&(x.reason||"").length>=20&&f.check_id.endsWith("."+x.rule)&&f.path.startsWith(x.path_prefix)&&ln.startsWith(x.line_starts_with));if(ok)ex++;else left++}console.log(left+" "+ex)' "$O/semgrep.json" $(git ls-files -- '*.semgrep-triage.json'))"
+            if [ -z "${left:-}" ]; then broke=1; say "FAIL   code: the semgrep triage step could not run"
+            elif [ "$left" -eq 0 ]; then say "PASS   code: every finding is triaged ($excused, by .semgrep-triage.json with reasons)"
+            else found=1; say "FIND   code: $left finding(s) ($excused more triaged by .semgrep-triage.json)"; fi
           else broke=1; say "FAIL   code: semgrep exited $rc"; tail -n 20 "$O/semgrep.log"; fi
 
           timed syft 600 syft scan dir:. --quiet --output "cyclonedx-json=$O/sbom.cdx.json" > "$O/syft.log" 2>&1; rc=$?
