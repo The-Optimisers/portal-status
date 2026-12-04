@@ -5,6 +5,7 @@
   "ratchet": "2026-12-19",
   "workersDevSubdomain": "jennifer-c3d",
   "knownWorkers": [
+    "aal-snapshot",
     "access-check",
     "agentops-proxy",
     "agents-airtable-proxy",
