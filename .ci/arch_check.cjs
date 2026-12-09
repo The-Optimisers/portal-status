@@ -388,7 +388,15 @@ function checkRepo(root, opts) {
         const called = uniqSorted(hosts.filter((h) => h !== self && workerNames.has(h)));
         const mentioned = uniqSorted(named.filter((h) => h !== self && workerNames.has(h)));
         const absent = diff(declCalls, called.concat(mentioned)), undeclaredCalls = diff(called, declCalls);
-        const onlyNamed = diff(diff(mentioned, called), declCalls);
+        // links (7-Dec-2026, Jennifer "do both"): workers this one only NAMES - a URL it shows, mails or allowlists - and
+        // never fetches. Declared on purpose, so the mention is checked both ways instead of reading UNKNOWN forever:
+        // a declared link the code fetches is a call (FAIL), and a declared link the code no longer names is stale (FAIL).
+        const declLinks = uniqSorted(c.links || []);
+        const linkFetched = declLinks.filter((h) => called.includes(h)), linkGone = diff(declLinks, mentioned);
+        if (linkFetched.length) add('FAIL', name, 'links', 'declared as a link but fetched (declare it under calls): ' + linkFetched.join(', '));
+        if (linkGone.length) add('FAIL', name, 'links', 'declared as a link, never named in code (*.workers.dev): ' + linkGone.join(', '));
+        if (declLinks.length && !linkFetched.length && !linkGone.length) add('PASS', name, 'links', declLinks.join(', '));
+        const onlyNamed = diff(diff(diff(mentioned, called), declCalls), declLinks);
         if (absent.length) add('FAIL', name, 'calls', 'declared, never named in code or vars (*.workers.dev): ' + absent.join(', '));
         if (undeclaredCalls.length) add('FAIL', name, 'calls', 'called (in a fetch or a var), not declared: ' + undeclaredCalls.join(', '));
         if (!absent.length && !undeclaredCalls.length) add('PASS', name, 'calls', declCalls.join(', ') || '(none)');
@@ -518,6 +526,13 @@ function selfTest() {
            plant('call-', (c) => { c.decl.knownWorkers.push('other'); c.decl.components[0].calls.push('other'); }), 'calls', 'FAIL', 'other');
     expect('MENTION_UNKNOWN: a known worker named outside any fetch and not declared reads UNKNOWN, not a call',
            plant('mention', (c) => { c.decl.knownWorkers.push('portal'); c.files['src/helper.js'] += 'export const ORIGINS = ["https://portal.sub.workers.dev"];\n'; }), 'calls', 'UNKNOWN', 'portal');
+    const linked = plant('link', (c) => { c.decl.knownWorkers.push('portal'); c.decl.components[0].links = ['portal']; c.files['src/helper.js'] += 'export const ORIGINS = ["https://portal.sub.workers.dev"];\n'; });
+    results.push({ name: 'LINK_DECLARED: a known worker only named, and declared under links, reads PASS and no UNKNOWN',
+                   ok: linked.some((r) => r.rule === 'links' && r.verdict === 'PASS') && !linked.some((r) => r.verdict === 'UNKNOWN') });
+    expect('PLANTED LINK_FETCHED: a declared link the code fetches FAILS (it is a call)',
+           plant('link-f', (c) => { c.decl.components[0].links = ['peer']; }), 'links', 'FAIL', 'peer');
+    expect('PLANTED LINK_GONE: a declared link the code never names FAILS (stale)',
+           plant('link-g', (c) => { c.decl.knownWorkers.push('portal'); c.decl.components[0].links = ['portal']; }), 'links', 'FAIL', 'portal');
     expect('OTHER_ENV: a read declared in otherEnv (not a var, not a registered secret) is accepted and not called a secret',
            plant('unset', (c) => { c.files['src/helper.js'] += 'export const t = (env) => Number(env.TIMEOUT_MS || 5000);\n'; c.decl.components[0].otherEnv = ['TIMEOUT_MS']; }), 'secrets', 'PASS');
     expect('STRANGE_HOST_UNKNOWN: a workers.dev host that is no known worker reads UNKNOWN',

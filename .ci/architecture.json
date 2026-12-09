@@ -5,6 +5,7 @@
   "ratchet": "2026-12-19",
   "workersDevSubdomain": "jennifer-c3d",
   "knownWorkers": [
+    "aal-snapshot",
     "access-check",
     "agentops-proxy",
     "agents-airtable-proxy",
@@ -12,6 +13,7 @@
     "ars-brand-proxy",
     "dataforseo-proxy",
     "delivery-proxy",
+    "knowledge-store",
     "lead-intake",
     "nzbiz-schedule",
     "optimisers-client-portal",
