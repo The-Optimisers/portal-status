@@ -221,7 +221,7 @@ jobs:
 
       - name: Keep scan evidence (90 days)
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4, pinned by sha 22-Nov-2026
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v4, pinned by sha 22-Nov-2026
         with:
           name: security-scan-evidence
           path: ${{ runner.temp }}/scan-evidence
