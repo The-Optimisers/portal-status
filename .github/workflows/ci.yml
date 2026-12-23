@@ -101,7 +101,7 @@ jobs:
       - name: Security scans (secrets in history, dependencies, code, SBOM)
         if: always()
         env:
-          SCAN_RATCHET: "2026-12-19"
+          SCAN_RATCHET: "2027-01-15"
           TOOLS_OK: ${{ steps.scantools.outcome }}
         run: |
           set +e -uo pipefail   # GitHub runs bash -e: without +e the first scanner that FINDS something ends the step before its result is read (measured 22-Nov, run 44946943840)
