@@ -2,7 +2,7 @@
   "schema": "optimisers-architecture/v1",
   "generatedBy": "agency-os-agents tools/arch_declare.cjs from brain/manifests/*.json. Do not edit here: edit the manifest there and re-run tools/ci_fleet_sync.cjs.",
   "repo": "portal-status",
-  "ratchet": "2026-12-19",
+  "ratchet": "2027-01-15",
   "workersDevSubdomain": "jennifer-c3d",
   "knownWorkers": [
     "aal-snapshot",
@@ -22,6 +22,7 @@
     "qwilr-accept-hook",
     "qwilr-bridge",
     "roadmap-evidence",
+    "sem-pacing-shadow",
     "sem-signoff",
     "seo-audit-watcher"
   ],

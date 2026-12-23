@@ -34,7 +34,7 @@
  * ============================================================================= */
 const fs = require('fs'), path = require('path'), os = require('os');
 
-const ARCH_RATCHET = '2026-12-19';
+const ARCH_RATCHET = '2027-01-15';
 const SCHEMA = 'optimisers-architecture/v1';
 const SKIP_DIRS = new Set(['node_modules', '.git', '.wrangler', '.ci-dist', 'dist', '.out', '_Archive']);
 const WRANGLER_NAMES = ['wrangler.toml', 'wrangler.jsonc', 'wrangler.json'];
