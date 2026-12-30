@@ -16,6 +16,11 @@ on:
     branches: [main, master]
   pull_request:
 
+# 28-Dec-2026: the token may only read the repo. Neither job pushes, comments or calls the GitHub API, and keeping the SBOM artifact
+# needs no permission here. Checked by tools/check_workflows.py in agency-os-agents (permission_problems), for this file too.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
